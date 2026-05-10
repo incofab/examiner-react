@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Domain Logic - Examiner</title>
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <header><h1>Domain Logic</h1><p>Models, helpers, support classes, integrations, and conventions.</p></header>
+    <nav>
+      <a href="index.html">Index</a><a href="architecture.html">Architecture</a><a href="workflows.html">Workflows</a>
+      <a href="routes-controllers.html">Routes</a><a href="domain-logic.html">Domain Logic</a>
+      <a href="testing-operations.html">Testing & Operations</a><a href="ai-change-guide.html">AI Change Guide</a>
+    </nav>
+    <main>
+      <section>
+        <h2>JSON-Backed Models</h2>
+        <p>
+          <code>src/types/models.ts</code> describes backend response objects only. There are no migrations or
+          persistence classes in this frontend repo.
+        </p>
+        <table>
+          <tr><th>Interface</th><th>Important fields</th><th>Relationships used by UI</th></tr>
+          <tr><td><code>Event</code></td><td><code>title</code>, <code>duration</code>, <code>status</code></td><td><code>event_courses?</code></td></tr>
+          <tr><td><code>EventCourse</code></td><td><code>event_id</code>, <code>course_session_id</code>, <code>num_of_questions</code>, <code>status</code></td><td><code>course_session?</code></td></tr>
+          <tr><td><code>Student</code></td><td><code>firstname</code>, <code>lastname</code>, <code>name</code>, <code>code</code>, <code>grade_id</code></td><td>Shown in <code>PageHeader</code>.</td></tr>
+          <tr><td><code>Exam</code></td><td><code>exam_no</code>, <code>event_id</code>, <code>student_id</code>, <code>status</code></td><td><code>exam_courses?</code>, <code>event?</code>, <code>student?</code></td></tr>
+          <tr><td><code>ExamCourse</code></td><td><code>exam_id</code>, <code>course_session_id</code>, <code>num_of_questions</code>, <code>score</code>, <code>status</code></td><td><code>course_session?</code></td></tr>
+          <tr><td><code>CourseSession</code></td><td><code>course_id</code>, <code>session</code></td><td><code>course?</code>, <code>passages?</code>, <code>instructions?</code>, <code>questions?</code></td></tr>
+          <tr><td><code>Question</code></td><td><code>question_no</code>, <code>question</code>, <code>option_a</code> through <code>option_e</code>, <code>answer</code></td><td>Rendered as HTML in <code>DisplayQuestion</code>.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Exam Support Classes</h2>
+        <table>
+          <tr><th>Class</th><th>File</th><th>Behavior</th></tr>
+          <tr><td><code>ExamUtil</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Facade exposing <code>getAttemptManager()</code>, <code>getTabManager()</code>, and <code>getExamNavManager()</code>.</td></tr>
+          <tr><td><code>TabManager</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Stores current course tab and current question index per tab.</td></tr>
+          <tr><td><code>AttemptManager</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Stores all attempts plus unsent <code>attemptsToSend</code>; restores unsent attempts if post fails.</td></tr>
+          <tr><td><code>ExamNavManager</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Calculates bounded previous/next question indices within the active course.</td></tr>
+          <tr><td><code>ExamTimer</code></td><td><code>src/util/exam/exam-timer.ts</code></td><td>Counts down from <code>timeRemaining</code>, emits ticks, pings, and elapsed callback.</td></tr>
+          <tr><td><code>QuestionImageHandler</code></td><td><code>src/util/exam/question-image-handler.ts</code></td><td>Rewrites image tags to <code>exam-route/exam-img.php</code> unless <code>usesInternet</code> is true.</td></tr>
+          <tr><td><code>StartTimeHandler</code></td><td><code>src/util/start-time.ts</code></td><td>Singleton storing an in-memory <code>Date</code>; reset before navigating into an exam.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Global Helpers and Integrations</h2>
+        <table>
+          <tr><th>File</th><th>Exports</th><th>Notes</th></tr>
+          <tr><td><code>src/hooks/use-web-form.ts</code></td><td><code>useWebForm</code>, <code>useWeb</code></td><td>Creates Axios with <code>X-Requested-With: XMLHttpRequest</code> and <code>baseURL: "/"</code>; <code>submit</code> normalizes success and error results.</td></tr>
+          <tr><td><code>src/hooks/use-my-toast.ts</code></td><td><code>handleResponseToast</code>, <code>toastSuccess</code>, <code>toastError</code></td><td>Wraps <code>react-hot-toast</code>.</td></tr>
+          <tr><td><code>src/util/util.ts</code></td><td><code>preventNativeSubmit</code>, <code>formatTime</code>, <code>validFilename</code>, and other generic helpers</td><td>Only some helpers are currently used by the exam flow.</td></tr>
+          <tr><td><code>src/types/types.ts</code></td><td><code>ExamAttempt</code>, <code>ExamTrack</code>, <code>baseUrl</code>, <code>usesInternet</code>, <code>ExamUrl</code></td><td><code>ExamAttempt</code> is a question-id to answer-letter map.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Non-Obvious Conventions</h2>
+        <ul>
+          <li>Question and option strings are backend HTML and are rendered with <code>dangerouslySetInnerHTML</code>.</li>
+          <li>The calculator in <code>src/components/calculator/calculator.js</code> uses JavaScript <code>eval</code>.</li>
+          <li>No browser <code>localStorage</code> or <code>sessionStorage</code> is used; attempt state is in memory until posted.</li>
+          <li><code>ExamTimer</code> bases elapsed time on the singleton start time, not on the moment <code>start()</code> is called.</li>
+          <li>The <code>Row</code> interface contains a misspelled optional field <code>upated_at</code>; keep compatibility unless the backend contract changes.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

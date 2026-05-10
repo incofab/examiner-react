@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Testing and Operations - Examiner</title>
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <header><h1>Testing and Operations</h1><p>Tests, fixtures, commands, environment, generated files, and packaging notes.</p></header>
+    <nav>
+      <a href="index.html">Index</a><a href="architecture.html">Architecture</a><a href="workflows.html">Workflows</a>
+      <a href="routes-controllers.html">Routes</a><a href="domain-logic.html">Domain Logic</a>
+      <a href="testing-operations.html">Testing & Operations</a><a href="ai-change-guide.html">AI Change Guide</a>
+    </nav>
+    <main>
+      <section>
+        <h2>Commands</h2>
+        <table>
+          <tr><th>Command</th><th>Defined in</th><th>Purpose</th></tr>
+          <tr><td><code>npm start</code></td><td><code>package.json</code></td><td>Runs <code>react-scripts start</code>, waits for <code>http://localhost:3000</code>, then launches <code>electron .</code>.</td></tr>
+          <tr><td><code>npm run start:react</code></td><td><code>package.json</code></td><td>Runs only the CRA development server.</td></tr>
+          <tr><td><code>npm run build</code></td><td><code>package.json</code></td><td>Creates the production web build in <code>build/</code>.</td></tr>
+          <tr><td><code>npm run build:standalone</code></td><td><code>package.json</code></td><td>Runs <code>env-cmd -f .env.standalone npm run build</code>.</td></tr>
+          <tr><td><code>npm run build:test_local</code></td><td><code>package.json</code></td><td>Runs <code>env-cmd -f .env.test_local npm run build</code>.</td></tr>
+          <tr><td><code>npm test</code></td><td><code>package.json</code></td><td>Runs the CRA/Jest test runner.</td></tr>
+          <tr><td><code>npm run dist</code></td><td><code>package.json</code></td><td>Runs <code>electron-builder</code> for packaged output.</td></tr>
+        </table>
+        <p class="note"><code>package.json</code> scripts reference <code>concurrently</code>, <code>wait-on</code>, <code>electron</code>, and <code>electron-builder</code>, but those packages are not listed in current dependencies or devDependencies.</p>
+      </section>
+      <section>
+        <h2>Test Structure</h2>
+        <table>
+          <tr><th>Item</th><th>Status</th></tr>
+          <tr><td>Committed tests</td><td>No <code>*.test.ts</code>, <code>*.test.tsx</code>, <code>*.spec.ts</code>, <code>*.spec.tsx</code>, or <code>__tests__</code> entries were found under <code>src/</code>.</td></tr>
+          <tr><td>Framework</td><td>CRA Jest setup through <code>react-scripts test</code> and ESLint config <code>react-app/jest</code>.</td></tr>
+          <tr><td>Factories/fixtures</td><td>None in this repository.</td></tr>
+          <tr><td>Suggested test names</td><td>Use CRA conventions such as <code>ExamTimer.test.ts</code> or <code>display_question.test.tsx</code> beside the source file.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Environment Variables</h2>
+        <table>
+          <tr><th>Name</th><th>Used by</th><th>Purpose</th></tr>
+          <tr><td><code>REACT_APP_EXAM_API_BASE_URL</code></td><td><code>src/types/types.ts</code></td><td>Prefixes all <code>ExamUrl</code> values and image endpoint URLs.</td></tr>
+          <tr><td><code>REACT_APP_USES_INTERNET</code></td><td><code>src/types/types.ts</code>, <code>QuestionImageHandler</code></td><td>When exactly <code>true</code>, question image HTML is left unchanged.</td></tr>
+          <tr><td><code>REACT_APP_ROUTER_BASE_NAME</code></td><td><code>src/App.tsx</code></td><td>Passed to React Router <code>BrowserRouter basename</code>.</td></tr>
+          <tr><td><code>PUBLIC_URL</code></td><td>CRA build and <code>public/index.html</code></td><td>Controls public asset base paths in production builds.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Public Scripts and Generated Files</h2>
+        <table>
+          <tr><th>Path</th><th>Notes</th></tr>
+          <tr><td><code>public/index.html</code></td><td>Loads <code>public/lib/bootstrap5.3/bootstrap.min.css</code>, Font Awesome JS, and Bootstrap bundle JS.</td></tr>
+          <tr><td><code>public/electron.js</code></td><td>Creates an Electron <code>BrowserWindow</code> at 800x600 with <code>nodeIntegration: true</code> and loads <code>http://localhost:3000</code>.</td></tr>
+          <tr><td><code>public/lib/</code></td><td>Vendored Bootstrap 5.3 and Font Awesome 6.7 files. Avoid changing minified vendor files unless upgrading the vendor package.</td></tr>
+          <tr><td><code>build/</code>, <code>dist/</code>, <code>coverage/</code></td><td>Ignored generated paths according to <code>.gitignore</code>.</td></tr>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>

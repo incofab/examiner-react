@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture - Examiner</title>
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <header><h1>Architecture</h1><p>Project layers, directories, runtime design, and framework conventions.</p></header>
+    <nav>
+      <a href="index.html">Index</a><a href="architecture.html">Architecture</a><a href="workflows.html">Workflows</a>
+      <a href="routes-controllers.html">Routes</a><a href="domain-logic.html">Domain Logic</a>
+      <a href="testing-operations.html">Testing & Operations</a><a href="ai-change-guide.html">AI Change Guide</a>
+    </nav>
+    <main>
+      <section>
+        <h2>Runtime Design</h2>
+        <p>
+          The app is a browser/Electron exam client. It does not include server controllers, migrations, or
+          database access. It receives exam JSON from backend endpoints, renders one or more course tabs, tracks
+          answers in memory, periodically posts changed attempts, and submits the exam when the user or timer ends it.
+        </p>
+      </section>
+      <section>
+        <h2>Directory Map</h2>
+        <table>
+          <tr><th>Path</th><th>Responsibility</th></tr>
+          <tr><td><code>src/index.tsx</code></td><td>React root render and global <code>react-hot-toast</code> toaster.</td></tr>
+          <tr><td><code>src/App.tsx</code></td><td>BrowserRouter configured with <code>process.env.REACT_APP_ROUTER_BASE_NAME</code>.</td></tr>
+          <tr><td><code>src/components/</code></td><td>Exam page, question display, footer navigation, header timer, and calculator UI.</td></tr>
+          <tr><td><code>src/hooks/</code></td><td><code>useWebForm</code> Axios submit wrapper and <code>useMyToast</code> toast helpers.</td></tr>
+          <tr><td><code>src/types/</code></td><td>Backend JSON interfaces and API URL constants.</td></tr>
+          <tr><td><code>src/util/</code></td><td>General helpers plus exam timer, navigation, attempts, and image URL support classes.</td></tr>
+          <tr><td><code>public/</code></td><td>CRA HTML template, Electron bootstrap, manifest, favicon, and vendored libraries.</td></tr>
+          <tr><td><code>build/</code>, <code>dist/</code></td><td>Generated web and Electron package output; do not edit by hand.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Major Subsystems</h2>
+        <table>
+          <tr><th>Subsystem</th><th>Files</th><th>How it relates</th></tr>
+          <tr><td>Routing</td><td><code>src/App.tsx</code></td><td>Maps routes to page components and honors the configured router base name.</td></tr>
+          <tr><td>Exam loading</td><td><code>src/ExamApp.tsx</code>, <code>src/types/types.ts</code></td><td>Reads <code>examNo</code>, posts to <code>ExamUrl.StartExam</code>, then passes data into <code>ExamPage</code>.</td></tr>
+          <tr><td>Exam state</td><td><code>src/util/exam/exam-util.ts</code></td><td>Owns in-memory tab, navigation, and answer attempt state.</td></tr>
+          <tr><td>Timer</td><td><code>src/components/header/PageHeader.tsx</code>, <code>src/util/exam/exam-timer.ts</code>, <code>src/util/start-time.ts</code></td><td>Counts down from backend <code>timeRemaining</code> using a resettable singleton start time.</td></tr>
+          <tr><td>Rendering HTML content</td><td><code>src/components/display_question.tsx</code>, <code>src/util/exam/question-image-handler.ts</code></td><td>Renders backend-provided question HTML and rewrites image URLs when offline mode is enabled.</td></tr>
+          <tr><td>Public shell</td><td><code>public/index.html</code>, <code>public/electron.js</code></td><td>Loads vendored Bootstrap/Font Awesome and opens <code>http://localhost:3000</code> in Electron.</td></tr>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>

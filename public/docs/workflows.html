@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workflows - Examiner</title>
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <header><h1>Workflows</h1><p>Step-by-step behavior for the main user and system flows.</p></header>
+    <nav>
+      <a href="index.html">Index</a><a href="architecture.html">Architecture</a><a href="workflows.html">Workflows</a>
+      <a href="routes-controllers.html">Routes</a><a href="domain-logic.html">Domain Logic</a>
+      <a href="testing-operations.html">Testing & Operations</a><a href="ai-change-guide.html">AI Change Guide</a>
+    </nav>
+    <main>
+      <section>
+        <h2>Exam Number Login</h2>
+        <ol>
+          <li><code>ExamLogin</code> renders the <code>/</code> form with local <code>examNo</code> state.</li>
+          <li>On submit, blank values are ignored by the required input and trim check.</li>
+          <li><code>startTimeHandler.reset()</code> stores a fresh in-memory start time.</li>
+          <li>The user is navigated to <code>/exam/{examNo}</code>.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Student Code Login</h2>
+        <ol>
+          <li><code>StudentExamLogin</code> collects <code>event_code</code>, <code>student_code</code>, <code>student_code_confirmation</code>, and <code>name</code>.</li>
+          <li><code>preventNativeSubmit(handleSubmit)</code> prevents browser form submission.</li>
+          <li><code>useWebForm.submit</code> posts the form to <code>ExamUrl.CreateExamByCode</code>.</li>
+          <li><code>useMyToast.handleResponseToast</code> displays success or error feedback.</li>
+          <li>On success, the timer start is reset and the app navigates to <code>/exam/{res.data.data.exam_no}</code>.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Exam Load and Taking</h2>
+        <ol>
+          <li><code>ExamApp</code> reads <code>examNo</code> with <code>useParams()</code>.</li>
+          <li>It posts <code>{ exam_no: examNo, student_code: "" }</code> to <code>ExamUrl.StartExam</code>.</li>
+          <li>Response data is expected as <code>res.data.data</code> with <code>exam</code>, <code>exam_track.attempts</code>, and <code>timeRemaining</code>.</li>
+          <li><code>ExamPage</code> creates one <code>ExamUtil</code> instance with <code>useMemo</code>.</li>
+          <li>Course tabs come from <code>exam.exam_courses</code>; questions come from <code>examCourse.course_session.questions</code>.</li>
+          <li>Clicking an option or pressing <code>A</code>, <code>B</code>, <code>C</code>, or <code>D</code> records an attempt.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Attempt Sync, Timer, and Submission</h2>
+        <table>
+          <tr><th>Trigger</th><th>Behavior</th></tr>
+          <tr><td>Option selected</td><td><code>AttemptManager.setAttempt(questionId, letter)</code> updates <code>attempts</code> and <code>attemptsToSend</code>.</td></tr>
+          <tr><td>Timer interval</td><td><code>ExamTimer</code> calls <code>onIntervalPing</code> after <code>pingCounter &gt; 5</code>, which sends pending attempts.</td></tr>
+          <tr><td>Manual submit</td><td><code>submitExam(true)</code> confirms with <code>window.confirm</code>, sends pending attempts, posts <code>ExamUrl.EndExam</code>, then replaces route with <code>/exam/submitted</code>.</td></tr>
+          <tr><td>Time elapsed</td><td><code>onTimeElapsed</code> sends attempts and calls <code>submitExam(false)</code> without confirmation.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Question Images</h2>
+        <p>
+          <code>DisplayQuestion</code> sends question and option HTML through <code>QuestionImageHandler.handleImages</code>.
+          When <code>REACT_APP_USES_INTERNET</code> is <code>true</code>, HTML is returned unchanged. Otherwise each
+          <code>&lt;img&gt;</code> source is rewritten to <code>exam-route/exam-img.php</code> with course, session,
+          filename, and event query parameters.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Change Guide - Examiner</title>
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <header><h1>AI Change Guide</h1><p>Practical rules for future AI agents changing this project.</p></header>
+    <nav>
+      <a href="index.html">Index</a><a href="architecture.html">Architecture</a><a href="workflows.html">Workflows</a>
+      <a href="routes-controllers.html">Routes</a><a href="domain-logic.html">Domain Logic</a>
+      <a href="testing-operations.html">Testing & Operations</a><a href="ai-change-guide.html">AI Change Guide</a>
+    </nav>
+    <main>
+      <section>
+        <h2>Before Editing</h2>
+        <ol>
+          <li>Read <code>public/docs/index.html</code> first, then the relevant detail page.</li>
+          <li>Check <code>git status --short</code> and do not overwrite unrelated user changes.</li>
+          <li>Trace the exact component, helper, type, endpoint, or public script affected by the request.</li>
+          <li>Remember this repository is a frontend client; do not invent backend migrations, controllers, or storage.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Change Rules</h2>
+        <table>
+          <tr><th>Area changed</th><th>Required docs update</th></tr>
+          <tr><td>Routes or page components</td><td>Update <code>routes-controllers.html</code>, <code>workflows.html</code>, and this guide if agent behavior changes.</td></tr>
+          <tr><td>Exam data shapes or TypeScript interfaces</td><td>Update <code>domain-logic.html</code> and any route/workflow page that consumes the shape.</td></tr>
+          <tr><td>API endpoint constants or payloads</td><td>Update <code>routes-controllers.html</code>, <code>workflows.html</code>, and <code>testing-operations.html</code> if env values change.</td></tr>
+          <tr><td>Timer, attempts, navigation, or image handling</td><td>Update <code>architecture.html</code>, <code>workflows.html</code>, and <code>domain-logic.html</code>.</td></tr>
+          <tr><td>Public scripts, vendor assets, Electron behavior, or build commands</td><td>Update <code>architecture.html</code> and <code>testing-operations.html</code>.</td></tr>
+          <tr><td>Tests, fixtures, factories, or test commands</td><td>Update <code>testing-operations.html</code>.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Safety Notes</h2>
+        <ul>
+          <li>Keep generated directories <code>build/</code> and <code>dist/</code> out of routine source edits.</li>
+          <li>Do not log or commit real <code>.env</code> secrets. Document variable names, not sensitive values.</li>
+          <li>Backend question HTML is inserted with <code>dangerouslySetInnerHTML</code>; changes to sanitization or image rewriting require extra care.</li>
+          <li><code>AttemptManager.sendAttempts</code> intentionally restores failed unsent attempts; preserve this behavior unless replacing the sync strategy.</li>
+          <li><code>ExamTimer</code> uses <code>startTimeHandler.getStartTime()</code>; login flows reset that singleton before navigation.</li>
+          <li>Keyboard shortcuts are global while <code>ExamPage</code> is mounted: <code>A-D</code> choose options, <code>P</code> previous, <code>N</code> next, <code>S</code> submit.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Verification Checklist</h2>
+        <ul>
+          <li>Run the smallest relevant command, usually <code>npm run build</code> for production bundle checks or <code>npm test</code> when tests exist.</li>
+          <li>For UI behavior, manually inspect routes <code>/</code>, <code>/student</code>, <code>/exam/:examNo</code>, and <code>/exam/submitted</code> when a backend is available.</li>
+          <li>Confirm docs still match source files before finishing.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

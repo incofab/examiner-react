@@ -6,7 +6,7 @@ export default function ExamLogin() {
   const [examNo, setExamNo] = useState("");
   const navigate = useNavigate();
 
-  function handleSubmit(e) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (examNo.trim()) {
       startTimeHandler.reset();
@@ -38,10 +38,7 @@ export default function ExamLogin() {
                   />
                 </div>
                 <div className="clearfix">
-                  <button
-                    type="submit"
-                    className="btn btn-primary mt-4 px-4 float-start"
-                  >
+                  <button type="submit" className="btn btn-primary mt-4 px-4 float-start">
                     Start
                   </button>
                   <button

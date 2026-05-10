@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Examiner Technical Documentation</title>
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Examiner Technical Documentation</h1>
+      <p>Canonical technical map for the React, TypeScript, and Electron exam client.</p>
+    </header>
+    <nav>
+      <a href="index.html">Index</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="workflows.html">Workflows</a>
+      <a href="routes-controllers.html">Routes</a>
+      <a href="domain-logic.html">Domain Logic</a>
+      <a href="testing-operations.html">Testing & Operations</a>
+      <a href="ai-change-guide.html">AI Change Guide</a>
+    </nav>
+    <main>
+      <section>
+        <h2>Purpose</h2>
+        <p>
+          These pages document the current frontend implementation so developers and AI coding agents can
+          change the app without rediscovering routes, data contracts, timers, API endpoints, and public
+          assets. Keep this set factual and update it with behavior-changing code changes.
+        </p>
+      </section>
+      <section>
+        <h2>Quick System Summary</h2>
+        <table>
+          <tr><th>Area</th><th>Current implementation</th></tr>
+          <tr><td>Framework</td><td>Create React App with React 19, TypeScript 4.9, React Router 7, Axios, and react-hot-toast.</td></tr>
+          <tr><td>Entry point</td><td><code>src/index.tsx</code> renders <code>App</code> and a top-center <code>Toaster</code>.</td></tr>
+          <tr><td>Routing</td><td><code>src/App.tsx</code> defines <code>/</code>, <code>/student</code>, <code>/exam/:examNo</code>, and <code>/exam/submitted</code>.</td></tr>
+          <tr><td>API contract</td><td>Endpoint constants live in <code>src/types/types.ts</code> and use <code>REACT_APP_EXAM_API_BASE_URL</code>.</td></tr>
+          <tr><td>Domain data</td><td>Backend JSON is typed by interfaces in <code>src/types/models.ts</code>; no database migrations exist in this repo.</td></tr>
+          <tr><td>Public runtime files</td><td><code>public/index.html</code>, <code>public/electron.js</code>, Bootstrap 5.3, and Font Awesome 6.7 assets.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Documentation Map</h2>
+        <table>
+          <tr><th>Page</th><th>Use it for</th></tr>
+          <tr><td><a href="architecture.html">architecture.html</a></td><td>Project layers, directories, runtime design, and subsystem relationships.</td></tr>
+          <tr><td><a href="workflows.html">workflows.html</a></td><td>Main login, exam, attempt sync, timer, submission, and image workflows.</td></tr>
+          <tr><td><a href="routes-controllers.html">routes-controllers.html</a></td><td>React route table, page responsibilities, and outbound backend endpoints.</td></tr>
+          <tr><td><a href="domain-logic.html">domain-logic.html</a></td><td>Types, helpers, support classes, integrations, and important conventions.</td></tr>
+          <tr><td><a href="testing-operations.html">testing-operations.html</a></td><td>Scripts, testing status, environment variables, generated files, and packaging notes.</td></tr>
+          <tr><td><a href="ai-change-guide.html">ai-change-guide.html</a></td><td>Rules for AI agents and required documentation updates.</td></tr>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>

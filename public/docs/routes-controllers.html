@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Routes and Controllers - Examiner</title>
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <header><h1>Routes and Controllers</h1><p>React route table, page responsibilities, and backend endpoint constants.</p></header>
+    <nav>
+      <a href="index.html">Index</a><a href="architecture.html">Architecture</a><a href="workflows.html">Workflows</a>
+      <a href="routes-controllers.html">Routes</a><a href="domain-logic.html">Domain Logic</a>
+      <a href="testing-operations.html">Testing & Operations</a><a href="ai-change-guide.html">AI Change Guide</a>
+    </nav>
+    <main>
+      <section>
+        <h2>Client Routes</h2>
+        <p class="note">There are no Laravel, Express, or server controllers in this repository. Route handling is in <code>src/App.tsx</code>.</p>
+        <table>
+          <tr><th>Path</th><th>Component</th><th>Responsibility</th></tr>
+          <tr><td><code>/</code></td><td><code>ExamLogin</code></td><td>Collects an exam number, resets start time, navigates to <code>/exam/:examNo</code>.</td></tr>
+          <tr><td><code>/student</code></td><td><code>StudentExamLogin</code></td><td>Creates/loads an exam by event code and student code via <code>ExamUrl.CreateExamByCode</code>.</td></tr>
+          <tr><td><code>/exam/:examNo</code></td><td><code>ExamApp</code></td><td>Starts the exam through <code>ExamUrl.StartExam</code>, then renders <code>ExamPage</code>.</td></tr>
+          <tr><td><code>/exam/submitted</code></td><td><code>MessageDisplayPage</code></td><td>Displays the completion message and links back to <code>/</code>.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Component Responsibilities</h2>
+        <table>
+          <tr><th>File</th><th>Responsibility</th></tr>
+          <tr><td><code>src/components/exam_page.tsx</code></td><td>Coordinates exam UI, keyboard shortcuts, tabs, question navigation, calculator visibility, and submission.</td></tr>
+          <tr><td><code>src/components/display_question.tsx</code></td><td>Displays instructions, passages, question HTML, and options A-E.</td></tr>
+          <tr><td><code>src/components/header/PageHeader.tsx</code></td><td>Shows student name, calculator toggle, timer, interval attempt sync, and elapsed-time submission.</td></tr>
+          <tr><td><code>src/components/footer_nav.tsx</code></td><td>Provides Previous, Submit, and Next buttons.</td></tr>
+          <tr><td><code>src/components/calculator/calculator.js</code></td><td>Slide-out calculator component using internal state and <code>eval</code> for expressions.</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Outbound Backend Endpoints</h2>
+        <p>Defined in <code>src/types/types.ts</code>; each value is prefixed by <code>REACT_APP_EXAM_API_BASE_URL</code>.</p>
+        <table>
+          <tr><th>Constant</th><th>Path suffix</th><th>Called from</th><th>Payload</th></tr>
+          <tr><td><code>ExamUrl.StartExam</code></td><td><code>api/exam/start</code></td><td><code>ExamApp</code></td><td><code>{ exam_no, student_code: "" }</code></td></tr>
+          <tr><td><code>ExamUrl.CreateExamByCode</code></td><td><code>api/exam/create-by-code</code></td><td><code>StudentExamLogin</code></td><td><code>{ event_code, student_code, student_code_confirmation, name }</code></td></tr>
+          <tr><td><code>ExamUrl.AttemptQuestion</code></td><td><code>exam-route/attempt-question.php</code></td><td><code>AttemptManager.sendAttempts</code></td><td><code>{ attempts, exam_no, event_id }</code></td></tr>
+          <tr><td><code>ExamUrl.EndExam</code></td><td><code>exam-route/end-exam.php</code></td><td><code>ExamPage.submitExam</code></td><td><code>{ exam_no, event_id }</code></td></tr>
+          <tr><td><code>ExamUrl.ExamLogin</code></td><td><code>exam/login</code></td><td>Only present in a commented redirect.</td><td>None currently.</td></tr>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>
