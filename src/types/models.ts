@@ -42,6 +42,11 @@ export interface ExamCourse extends Row {
   course_session_id: number;
   num_of_questions: number;
   score: number;
+  theory_score?: number;
+  theory_max_score?: number;
+  theory_num_of_questions?: number;
+  theory_question_scores?: unknown;
+  theory_evaluated?: boolean;
   status: string;
   course_session?: CourseSession;
 }
@@ -59,6 +64,7 @@ export interface CourseSession extends Row {
   passages?: Passage[];
   instructions?: Instruction[];
   questions?: Question[];
+  theory_questions?: TheoryQuestion[];
 }
 
 export interface Passage extends Row {
@@ -85,4 +91,15 @@ export interface Question extends Row {
   option_d: string;
   option_e: string;
   answer: string;
+}
+
+export interface TheoryQuestion extends Row {
+  event_id: number;
+  course_session_id: number;
+  question_no: number;
+  question_sub_number?: string | number | null;
+  question: string;
+  marks?: number | null;
+  answer?: string | null;
+  marking_scheme?: string | null;
 }

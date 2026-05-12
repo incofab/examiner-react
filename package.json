@@ -11,8 +11,7 @@
     "react-router-dom": "^7.1.5"
   },
   "scripts": {
-    "start": "concurrently \"react-scripts start\" \"wait-on http://localhost:3000 && electron .\"",
-    "start:react": "react-scripts start",
+    "start": "react-scripts start",
     "build": "react-scripts build",
     "build:standalone": "env-cmd -f .env.standalone npm run build",
     "build:test_local": "env-cmd -f .env.test_local npm run build",

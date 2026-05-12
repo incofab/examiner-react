@@ -1,7 +1,20 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import {
+  readSubmittedExamDetails,
+  SubmittedExamDetails,
+} from "./util/exam/submitted-exam-details";
+
+interface SubmittedExamLocationState {
+  submittedExamDetails?: SubmittedExamDetails;
+}
 
 export default function MessageDisplayPage() {
+  const location = useLocation();
+  const routeDetails = (location.state as SubmittedExamLocationState | null)
+    ?.submittedExamDetails;
+  const submittedExamDetails = routeDetails ?? readSubmittedExamDetails();
+
   return (
     <div style={{ backgroundColor: "green", minHeight: "100vh" }}>
       <div className="container">
@@ -19,6 +32,9 @@ export default function MessageDisplayPage() {
                   You have successfully completed the exam. Hope you had a
                   smooth experience
                 </p>
+                {submittedExamDetails && (
+                  <SubmittedExamDetailsView details={submittedExamDetails} />
+                )}
                 <p className="text-muted mt-5 fs-6">
                   Thank you for taking the exam with us!
                 </p>
@@ -31,6 +47,44 @@ export default function MessageDisplayPage() {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function SubmittedExamDetailsView({
+  details,
+}: {
+  details: SubmittedExamDetails;
+}) {
+  const rows = [
+    { label: "Name", value: details.studentName },
+    { label: "Student ID", value: details.studentId },
+    { label: "Student Code", value: details.studentCode },
+    { label: "Exam No", value: details.examNo },
+    { label: "Exam", value: details.eventTitle },
+    {
+      label: "Courses",
+      value: details.courseCodes.length > 0 ? details.courseCodes.join(", ") : undefined,
+    },
+  ].filter((row) => row.value);
+
+  return (
+    <div className="text-start mt-4">
+      <h5 className="text-success text-center mb-3">Submitted Exam Details</h5>
+      <div className="table-responsive">
+        <table className="table table-sm table-bordered mb-0">
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label}>
+                <th className="text-nowrap bg-light" scope="row">
+                  {row.label}
+                </th>
+                <td>{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

@@ -26,9 +26,10 @@
           <tr><td><code>EventCourse</code></td><td><code>event_id</code>, <code>course_session_id</code>, <code>num_of_questions</code>, <code>status</code></td><td><code>course_session?</code></td></tr>
           <tr><td><code>Student</code></td><td><code>firstname</code>, <code>lastname</code>, <code>name</code>, <code>code</code>, <code>grade_id</code></td><td>Shown in <code>PageHeader</code>.</td></tr>
           <tr><td><code>Exam</code></td><td><code>exam_no</code>, <code>event_id</code>, <code>student_id</code>, <code>status</code></td><td><code>exam_courses?</code>, <code>event?</code>, <code>student?</code></td></tr>
-          <tr><td><code>ExamCourse</code></td><td><code>exam_id</code>, <code>course_session_id</code>, <code>num_of_questions</code>, <code>score</code>, <code>status</code></td><td><code>course_session?</code></td></tr>
-          <tr><td><code>CourseSession</code></td><td><code>course_id</code>, <code>session</code></td><td><code>course?</code>, <code>passages?</code>, <code>instructions?</code>, <code>questions?</code></td></tr>
+          <tr><td><code>ExamCourse</code></td><td><code>exam_id</code>, <code>course_session_id</code>, <code>num_of_questions</code>, <code>score</code>, <code>status</code>, optional theory score metadata</td><td><code>course_session?</code></td></tr>
+          <tr><td><code>CourseSession</code></td><td><code>course_id</code>, <code>session</code></td><td><code>course?</code>, <code>passages?</code>, <code>instructions?</code>, <code>questions?</code>, <code>theory_questions?</code></td></tr>
           <tr><td><code>Question</code></td><td><code>question_no</code>, <code>question</code>, <code>option_a</code> through <code>option_e</code>, <code>answer</code></td><td>Rendered as HTML in <code>DisplayQuestion</code>.</td></tr>
+          <tr><td><code>TheoryQuestion</code></td><td><code>question_no</code>, <code>question_sub_number</code>, <code>question</code>, <code>marks</code></td><td>Rendered as HTML in <code>DisplayQuestion</code>; answer and marking scheme fields are typed for backend compatibility but not displayed.</td></tr>
         </table>
       </section>
       <section>
@@ -36,8 +37,8 @@
         <table>
           <tr><th>Class</th><th>File</th><th>Behavior</th></tr>
           <tr><td><code>ExamUtil</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Facade exposing <code>getAttemptManager()</code>, <code>getTabManager()</code>, and <code>getExamNavManager()</code>.</td></tr>
-          <tr><td><code>TabManager</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Stores current course tab and current question index per tab.</td></tr>
-          <tr><td><code>AttemptManager</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Stores all attempts plus unsent <code>attemptsToSend</code>; restores unsent attempts if post fails.</td></tr>
+          <tr><td><code>TabManager</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Stores current course tab, active OBJ/Theory mode, and separate current question indices per mode.</td></tr>
+          <tr><td><code>AttemptManager</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Splits restored attempts into OBJ and <code>theory-*</code> maps, maps legacy zero-based OBJ positions to loaded question ids, stores pending changes, posts accumulated known maps, and restores unsent changes if post fails.</td></tr>
           <tr><td><code>ExamNavManager</code></td><td><code>src/util/exam/exam-util.ts</code></td><td>Calculates bounded previous/next question indices within the active course.</td></tr>
           <tr><td><code>ExamTimer</code></td><td><code>src/util/exam/exam-timer.ts</code></td><td>Counts down from <code>timeRemaining</code>, emits ticks, pings, and elapsed callback.</td></tr>
           <tr><td><code>QuestionImageHandler</code></td><td><code>src/util/exam/question-image-handler.ts</code></td><td>Rewrites image tags to <code>exam-route/exam-img.php</code> unless <code>usesInternet</code> is true.</td></tr>
@@ -51,7 +52,7 @@
           <tr><td><code>src/hooks/use-web-form.ts</code></td><td><code>useWebForm</code>, <code>useWeb</code></td><td>Creates Axios with <code>X-Requested-With: XMLHttpRequest</code> and <code>baseURL: "/"</code>; <code>submit</code> normalizes success and error results.</td></tr>
           <tr><td><code>src/hooks/use-my-toast.ts</code></td><td><code>handleResponseToast</code>, <code>toastSuccess</code>, <code>toastError</code></td><td>Wraps <code>react-hot-toast</code>.</td></tr>
           <tr><td><code>src/util/util.ts</code></td><td><code>preventNativeSubmit</code>, <code>formatTime</code>, <code>validFilename</code>, and other generic helpers</td><td>Only some helpers are currently used by the exam flow.</td></tr>
-          <tr><td><code>src/types/types.ts</code></td><td><code>ExamAttempt</code>, <code>ExamTrack</code>, <code>baseUrl</code>, <code>usesInternet</code>, <code>ExamUrl</code></td><td><code>ExamAttempt</code> is a question-id to answer-letter map.</td></tr>
+          <tr><td><code>src/types/types.ts</code></td><td><code>ExamAttempt</code>, <code>SplitExamAttempts</code>, <code>ExamTrack</code>, <code>baseUrl</code>, <code>usesInternet</code>, <code>ExamUrl</code></td><td><code>ExamAttempt</code> is used for both OBJ question-id to answer-letter maps and theory <code>theory-{id}</code> to answer text maps.</td></tr>
         </table>
       </section>
       <section>

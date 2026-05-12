@@ -40,17 +40,20 @@
           <li>It posts <code>{ exam_no: examNo, student_code: "" }</code> to <code>ExamUrl.StartExam</code>.</li>
           <li>Response data is expected as <code>res.data.data</code> with <code>exam</code>, <code>exam_track.attempts</code>, and <code>timeRemaining</code>.</li>
           <li><code>ExamPage</code> creates one <code>ExamUtil</code> instance with <code>useMemo</code>.</li>
-          <li>Course tabs come from <code>exam.exam_courses</code>; questions come from <code>examCourse.course_session.questions</code>.</li>
-          <li>Clicking an option or pressing <code>A</code>, <code>B</code>, <code>C</code>, or <code>D</code> records an attempt.</li>
+          <li>Restored attempts may contain OBJ entries keyed by question id or zero-based loaded question position; both are hydrated against the rendered question ids. Theory entries use <code>theory-{question.id}</code>.</li>
+          <li>Course tabs come from <code>exam.exam_courses</code>; OBJ questions come from <code>examCourse.course_session.questions</code> and theory questions come from <code>examCourse.course_session.theory_questions</code>.</li>
+          <li>Each course has an OBJ/Theory switch when either mode has questions. Courses with only theory questions open in Theory mode.</li>
+          <li>Clicking an option or pressing <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code>, or <code>E</code> records an OBJ attempt. Theory answers are typed into a textarea and stored as <code>theory-{question.id}</code>.</li>
         </ol>
       </section>
       <section>
         <h2>Attempt Sync, Timer, and Submission</h2>
         <table>
           <tr><th>Trigger</th><th>Behavior</th></tr>
-          <tr><td>Option selected</td><td><code>AttemptManager.setAttempt(questionId, letter)</code> updates <code>attempts</code> and <code>attemptsToSend</code>.</td></tr>
-          <tr><td>Timer interval</td><td><code>ExamTimer</code> calls <code>onIntervalPing</code> after <code>pingCounter &gt; 5</code>, which sends pending attempts.</td></tr>
-          <tr><td>Manual submit</td><td><code>submitExam(true)</code> confirms with <code>window.confirm</code>, sends pending attempts, posts <code>ExamUrl.EndExam</code>, then replaces route with <code>/exam/submitted</code>.</td></tr>
+          <tr><td>Option selected</td><td><code>AttemptManager.setAttempt(questionId, letter)</code> updates OBJ attempts and marks them pending.</td></tr>
+          <tr><td>Theory answer typed</td><td><code>AttemptManager.setTheoryAttempt(questionId, text)</code> stores the answer under <code>theory-{question.id}</code> and marks it pending.</td></tr>
+          <tr><td>Timer interval</td><td><code>ExamTimer</code> calls <code>onIntervalPing</code> after <code>pingCounter &gt; 5</code>, which sends accumulated known OBJ and theory attempt maps when there are pending changes.</td></tr>
+          <tr><td>Manual submit</td><td><code>submitExam(true)</code> confirms with <code>window.confirm</code>, sends pending attempts, posts <code>ExamUrl.EndExam</code>, stores submitted exam details in route state and session storage, then replaces route with <code>/exam/submitted</code>.</td></tr>
           <tr><td>Time elapsed</td><td><code>onTimeElapsed</code> sends attempts and calls <code>submitExam(false)</code> without confirmation.</td></tr>
         </table>
       </section>

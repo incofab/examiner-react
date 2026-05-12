@@ -4,6 +4,11 @@ export interface ExamAttempt {
   [questionId: string | number]: string;
 }
 
+export interface SplitExamAttempts {
+  attempts: ExamAttempt;
+  theoryAttempts: ExamAttempt;
+}
+
 export interface ExamTrack extends Exam {
   attempts: ExamAttempt;
 }

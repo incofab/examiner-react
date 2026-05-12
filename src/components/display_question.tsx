@@ -5,7 +5,8 @@ import {
   ExamCourse,
   Instruction,
   Passage,
-  Question
+  Question,
+  TheoryQuestion
 } from '../types/models';
 import ExamUtil from '../util/exam/exam-util';
 import QuestionImageHandler from '../util/exam/question-image-handler';
@@ -23,8 +24,48 @@ export default function DisplayQuestion({
 }) {
   const questionNo = questionIndex + 1;
   const courseSession = examCourse.course_session!;
-  const question = courseSession.questions![questionIndex];
+  const currentMode = examUtil.getTabManager().getCurrentMode();
+  const objQuestions = courseSession.questions ?? [];
+  const theoryQuestions = courseSession.theory_questions ?? [];
+  const question = objQuestions[questionIndex];
+  const theoryQuestion = theoryQuestions[questionIndex];
   const questionImageHandler = new QuestionImageHandler(exam, courseSession);
+
+  if (objQuestions.length === 0 && theoryQuestions.length === 0) {
+    return (
+      <div className="empty-state">
+        No OBJ or Theory questions are available for this course.
+      </div>
+    );
+  }
+
+  if (currentMode === 'theory') {
+    if (!theoryQuestion) {
+      return (
+        <div className="empty-state">
+          No Theory questions are available for this course.
+        </div>
+      );
+    }
+
+    return (
+      <DisplayTheoryQuestion
+        questionIndex={questionIndex}
+        question={theoryQuestion}
+        questionCount={theoryQuestions.length}
+        questionImageHandler={questionImageHandler}
+        examUtil={examUtil}
+      />
+    );
+  }
+
+  if (!question) {
+    return (
+      <div className="empty-state">
+        No OBJ questions are available for this course.
+      </div>
+    );
+  }
 
   return (
     <div className="question-main">
@@ -77,6 +118,67 @@ export default function DisplayQuestion({
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+function DisplayTheoryQuestion({
+  question,
+  questionIndex,
+  questionCount,
+  questionImageHandler,
+  examUtil
+}: {
+  question: TheoryQuestion;
+  questionIndex: number;
+  questionCount: number;
+  questionImageHandler: QuestionImageHandler;
+  examUtil: ExamUtil;
+}) {
+  const answer = examUtil.getAttemptManager().getTheoryAttempt(question.id);
+  const subNumber = question.question_sub_number
+    ? ` (${question.question_sub_number})`
+    : '';
+
+  return (
+    <div className="question-main theory-question">
+      <div className="tile text-center p-1 mb-3">
+        <div className="tile-title question-no mb-0 py-1">
+          Theory Question {questionIndex + 1} of {questionCount}
+        </div>
+      </div>
+
+      <div className="d-flex justify-content-between align-items-center flex-wrap theory-meta mb-2">
+        <div>
+          Question {question.question_no}
+          {subNumber}
+        </div>
+        {question.marks ? (
+          <div className="marks-badge">{question.marks} marks</div>
+        ) : null}
+      </div>
+
+      <div
+        className="question-text mb-3"
+        dangerouslySetInnerHTML={{
+          __html: questionImageHandler.handleImages(question.question)
+        }}
+      />
+
+      <label className="theory-answer-label" htmlFor={`theory-${question.id}`}>
+        Answer
+      </label>
+      <textarea
+        id={`theory-${question.id}`}
+        className="form-control theory-answer"
+        value={answer}
+        rows={10}
+        onChange={(event) =>
+          examUtil
+            .getAttemptManager()
+            .setTheoryAttempt(question.id, event.target.value)
+        }
+      />
     </div>
   );
 }

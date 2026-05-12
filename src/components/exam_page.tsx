@@ -9,6 +9,10 @@ import { ExamAttempt, ExamUrl } from "../types/types";
 import useWebForm from "../hooks/use-web-form";
 import DisplayQuestion from "./display_question";
 import { useNavigate } from "react-router-dom";
+import {
+  buildSubmittedExamDetails,
+  saveSubmittedExamDetails,
+} from "../util/exam/submitted-exam-details";
 
 export default function ExamPage({
   exam,
@@ -20,11 +24,11 @@ export default function ExamPage({
   timeRemaining: number;
 }) {
   const webForm = useWebForm({});
-  const [key, setKey] = useState<string>("0");
+  const [, setRenderVersion] = useState(0);
   const navigate = useNavigate();
   const [showCalculator, setShowCalculator] = useState<boolean>(false);
   function updateExamUtil() {
-    setKey(Math.random() + "");
+    setRenderVersion((version) => version + 1);
   }
 
   useEffect(() => {
@@ -42,48 +46,58 @@ export default function ExamPage({
   function previousClicked() {
     examUtil
       .getTabManager()
-      .setCurrentQuestion(examUtil.getExamNavManager().getGoPreviousIndex());
+      .setCurrentQuestionByMode(examUtil.getExamNavManager().getGoPreviousIndex());
   }
 
   function nextClicked() {
     examUtil
       .getTabManager()
-      .setCurrentQuestion(examUtil.getExamNavManager().getGoNextIndex());
+      .setCurrentQuestionByMode(examUtil.getExamNavManager().getGoNextIndex());
   }
 
   async function submitExam(showConfirmDialog = true) {
-    if (
-      showConfirmDialog &&
-      !window.confirm("Do you want to submit your exam?")
-    ) {
+    if (showConfirmDialog && !window.confirm("Do you want to submit your exam?")) {
       return;
     }
     await examUtil.getAttemptManager().sendAttempts(webForm);
-    const res = await webForm.submit((data, web) => {
+    await webForm.submit((data, web) => {
       return web.post(ExamUrl.EndExam, {
         exam_no: exam.exam_no,
         event_id: exam.event_id,
       });
     });
-    // console.log(res);
-    navigate(`/exam/submitted`, { replace: true });
+    const submittedExamDetails = buildSubmittedExamDetails(exam);
+    saveSubmittedExamDetails(submittedExamDetails);
+    navigate(`/exam/submitted`, {
+      replace: true,
+      state: { submittedExamDetails },
+    });
     // window.location.href = `${ExamUrl.ExamLogin}`;
   }
 
   function keyListener(e: KeyboardEvent) {
     // console.log('Keylistener', e, e.key);
+    const target = e.target as HTMLElement | null;
+    if (
+      target?.tagName === "TEXTAREA" ||
+      target?.tagName === "INPUT" ||
+      target?.isContentEditable
+    ) {
+      return;
+    }
+
     const keyUpperCase = e.key.toUpperCase();
     switch (keyUpperCase) {
       case "A":
       case "B":
       case "C":
       case "D":
-        examUtil
-          .getAttemptManager()
-          .setAttempt(
-            examUtil.getTabManager().getCurrentQuestion()?.id,
-            keyUpperCase
-          );
+      case "E":
+        const currentQuestion = examUtil.getTabManager().getCurrentQuestion();
+        if (!currentQuestion) {
+          return;
+        }
+        examUtil.getAttemptManager().setAttempt(currentQuestion.id, keyUpperCase);
         break;
       case "P":
         previousClicked();
@@ -103,7 +117,7 @@ export default function ExamPage({
   }
 
   return (
-    <div key={key}>
+    <div>
       <PageHeader
         exam={exam}
         examUtil={examUtil}
@@ -111,11 +125,7 @@ export default function ExamPage({
         submitExam={submitExam}
         setShowCalculator={setShowCalculator}
       />
-      <div
-        className="container-fluid"
-        style={{ marginTop: "85px" }}
-        id="exam-base-container"
-      >
+      <div className="container-fluid" style={{ marginTop: "85px" }} id="exam-base-container">
         <ExamContent
           exam={exam}
           examUtil={examUtil}
@@ -143,15 +153,26 @@ function ExamContent({
   submitExam: (showConfirmDialog: boolean) => void;
 }) {
   const currentTabIndex = examUtil.getTabManager().getCurrentTabIndex();
-  const activeExamCourse = exam.exam_courses![currentTabIndex];
+  const examCourses = exam.exam_courses ?? [];
+  const activeExamCourse = examCourses[currentTabIndex];
+  if (!activeExamCourse) {
+    return (
+      <div id="exam-layout">
+        <div className="empty-state mx-2 mx-md-4">No courses are available for this exam.</div>
+      </div>
+    );
+  }
   return (
     <div id="exam-layout">
       <nav id="exam-tabs" className="clearfix">
         <ul className="nav nav-tabs float-left" id="nav-tab" role="tablist">
-          {exam.exam_courses!.map((examCourse, index) => {
+          {examCourses.map((examCourse, index) => {
             const tab = examUtil.getTabManager().getTab(index);
+            const mode = tab?.mode ?? getDefaultQuestionMode(examCourse);
             examUtil.getTabManager().setTab(index, {
               currentQuestionIndex: tab?.currentQuestionIndex ?? 0,
+              currentTheoryQuestionIndex: tab?.currentTheoryQuestionIndex ?? 0,
+              mode: mode,
               exam_course_id: examCourse.id,
             });
             return (
@@ -159,7 +180,7 @@ function ExamContent({
                 examCourse={examCourse}
                 index={index}
                 examUtil={examUtil}
-                key={examCourse.id}
+                key={`${mode}-${examCourse.id}`}
               />
             );
           })}
@@ -223,18 +244,26 @@ function ExamCourseComponent({
 }) {
   const questionIndex = examUtil.getTabManager().getCurrentQuestionIndex();
   const attemptManager = examUtil.getAttemptManager();
+  const currentMode = examUtil.getTabManager().getCurrentMode();
+  const objQuestions = examCourse.course_session?.questions ?? [];
+  const theoryQuestions = examCourse.course_session?.theory_questions ?? [];
+  const activeQuestions = currentMode === "theory" ? theoryQuestions : objQuestions;
 
-  const tiles = examCourse.course_session!.questions!.map((question, index) => {
+  const tiles = activeQuestions.map((question, index) => {
+    const isAttempted =
+      currentMode === "theory"
+        ? attemptManager.isTheoryAttempted(question.id)
+        : attemptManager.isAttempted(question.id);
     return (
       <div
         data-question_no={question.question_no}
         data-question_id={question.id}
         data-question_index={index}
         className={`${questionIndex === index ? "current" : ""} ${
-          attemptManager.isAttempted(question.id) ? "attempted" : ""
+          isAttempted ? "attempted" : ""
         } question-tile`}
         key={"tile-" + question.id}
-        onClick={() => examUtil.getTabManager().setCurrentQuestion(index)}
+        onClick={() => examUtil.getTabManager().setCurrentQuestionByMode(index)}
       >
         {index + 1}
       </div>
@@ -248,6 +277,32 @@ function ExamCourseComponent({
       role="tabpanel"
       key={`question-${examCourse.id}`}
     >
+      {objQuestions.length > 0 || theoryQuestions.length > 0 ? (
+        <div className="question-mode-switch px-1 px-md-3 pt-3">
+          <div className="btn-group" role="group" aria-label="Question mode">
+            <button
+              type="button"
+              className={`btn btn-sm ${
+                currentMode === "obj" ? "btn-primary" : "btn-outline-primary"
+              }`}
+              disabled={objQuestions.length === 0}
+              onClick={() => examUtil.getTabManager().setCurrentMode("obj")}
+            >
+              OBJ <span className="mode-count">{objQuestions.length}</span>
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${
+                currentMode === "theory" ? "btn-primary" : "btn-outline-primary"
+              }`}
+              disabled={theoryQuestions.length === 0}
+              onClick={() => examUtil.getTabManager().setCurrentMode("theory")}
+            >
+              Theory <span className="mode-count">{theoryQuestions.length}</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
       <div className="question-main px-1 px-md-3">
         <DisplayQuestion
           questionIndex={questionIndex}
@@ -257,7 +312,13 @@ function ExamCourseComponent({
         />
       </div>
       <br />
-      <div className="text-center">{tiles}</div>
+      {tiles.length > 0 ? <div className="text-center">{tiles}</div> : null}
     </div>
   );
+}
+
+function getDefaultQuestionMode(examCourse: ExamCourse) {
+  const objQuestions = examCourse.course_session?.questions ?? [];
+  const theoryQuestions = examCourse.course_session?.theory_questions ?? [];
+  return objQuestions.length === 0 && theoryQuestions.length > 0 ? "theory" : "obj";
 }
