@@ -13,8 +13,8 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "build:standalone": "env-cmd -f .env.standalone npm run build",
-    "build:test_local": "env-cmd -f .env.test_local npm run build",
+    "build:local_dev": "env-cmd -f .env.local_dev npm run build",
+    "build:portable": "env-cmd -f .env.portable npm run build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "dist": "electron-builder"
