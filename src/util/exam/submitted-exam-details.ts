@@ -6,6 +6,7 @@ export interface SubmittedExamDetails {
   studentId?: string;
   studentCode?: string;
   eventTitle?: string;
+  show_corrections?: boolean;
   courseCodes: string[];
 }
 
@@ -14,18 +15,15 @@ const STORAGE_KEY = "examiner.submittedExamDetails";
 export function buildSubmittedExamDetails(exam: Exam): SubmittedExamDetails {
   const studentName =
     exam.student?.name ||
-    [exam.student?.firstname, exam.student?.lastname]
-      .filter(Boolean)
-      .join(" ")
-      .trim() ||
+    [exam.student?.firstname, exam.student?.lastname].filter(Boolean).join(" ").trim() ||
     undefined;
 
   const courseCodes = Array.from(
     new Set(
       (exam.exam_courses ?? [])
         .map((examCourse) => examCourse.course_session?.course?.course_code)
-        .filter((courseCode): courseCode is string => Boolean(courseCode))
-    )
+        .filter((courseCode): courseCode is string => Boolean(courseCode)),
+    ),
   );
 
   return {
@@ -34,6 +32,7 @@ export function buildSubmittedExamDetails(exam: Exam): SubmittedExamDetails {
     studentId: exam.student_id ? String(exam.student_id) : undefined,
     studentCode: exam.student?.code,
     eventTitle: exam.event?.title,
+    show_corrections: exam.event?.show_corrections,
     courseCodes,
   };
 }

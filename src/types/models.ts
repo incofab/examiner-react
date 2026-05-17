@@ -9,6 +9,7 @@ export interface Event extends Row {
   duration: number;
   status: string;
   event_courses?: EventCourse[];
+  show_corrections?: boolean;
 }
 
 export interface EventCourse extends Row {
