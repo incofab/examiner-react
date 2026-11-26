@@ -56,10 +56,14 @@
         </table>
       </section>
       <section>
+        <h2>TypeScript Asset Declarations</h2>
+        <p><code>src/types/styles.d.ts</code> declares plain CSS imports for stylesheets loaded for their side effects.</p>
+      </section>
+      <section>
         <h2>Non-Obvious Conventions</h2>
         <ul>
           <li>Question and option strings are backend HTML and are rendered with <code>dangerouslySetInnerHTML</code>.</li>
-          <li>The calculator in <code>src/components/calculator/calculator.js</code> uses JavaScript <code>eval</code>.</li>
+          <li>The calculator in <code>src/components/calculator/calculator.js</code> evaluates arithmetic with a small parser; it does not execute arbitrary JavaScript.</li>
           <li>No browser <code>localStorage</code> or <code>sessionStorage</code> is used; attempt state is in memory until posted.</li>
           <li><code>ExamTimer</code> bases elapsed time on the singleton start time, not on the moment <code>start()</code> is called.</li>
           <li>The <code>Row</code> interface contains a misspelled optional field <code>upated_at</code>; keep compatibility unless the backend contract changes.</li>

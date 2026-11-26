@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageHeader from "./header/PageHeader";
 import FooterNav from "./footer_nav";
 import Calculator from "./calculator/calculator";
@@ -27,21 +27,26 @@ export default function ExamPage({
   const [, setRenderVersion] = useState(0);
   const navigate = useNavigate();
   const [showCalculator, setShowCalculator] = useState<boolean>(false);
-  function updateExamUtil() {
+  const updateExamUtil = useCallback(() => {
     setRenderVersion((version) => version + 1);
-  }
+  }, []);
+
+  const keyListenerRef = useRef<(e: KeyboardEvent) => void>(() => {});
 
   useEffect(() => {
-    document.addEventListener("keyup", keyListener, false);
+    const handleKeyup = (event: KeyboardEvent) => keyListenerRef.current(event);
+    document.addEventListener("keyup", handleKeyup, false);
     return () => {
-      document.removeEventListener("keyup", keyListener, false);
+      document.removeEventListener("keyup", handleKeyup, false);
     };
   }, []);
+
+  keyListenerRef.current = keyListener;
 
   const examUtil = useMemo(() => {
     const examUtil = new ExamUtil(exam, existingAttempts, updateExamUtil);
     return examUtil;
-  }, []);
+  }, [exam, existingAttempts, updateExamUtil]);
 
   function previousClicked() {
     examUtil
@@ -61,7 +66,7 @@ export default function ExamPage({
     }
     await examUtil.getAttemptManager().sendAttempts(webForm);
     await webForm.submit((data, web) => {
-      return web.post(ExamUrl.EndExam, {
+      return web.post(ExamUrl.EndExam(exam.exam_no), {
         exam_no: exam.exam_no,
         event_id: exam.event_id,
       });
@@ -176,7 +181,7 @@ function ExamContent({
               exam_course_id: examCourse.id,
             });
             return (
-              <_ExamTab
+              <ExamTab
                 examCourse={examCourse}
                 index={index}
                 examUtil={examUtil}
@@ -205,7 +210,7 @@ function ExamContent({
   );
 }
 
-function _ExamTab({
+function ExamTab({
   examCourse,
   index,
   examUtil,

@@ -2,19 +2,18 @@
 
 ## Project Structure & Module Organization
 
-This is a Create React App project using React, TypeScript, and Electron.
+This is a Create React App project using React and TypeScript.
 Application source lives in `src/`; key entry points include `src/index.tsx`,
 `src/App.tsx`, `src/ExamApp.tsx`, `src/ExamLogin.tsx`, and
 `src/StudentExamLogin.tsx`. Shared types are in `src/types/`, hooks in
 `src/hooks/`, and exam utilities in `src/util/exam/`. Reusable UI components
 live in `src/components/`, with CSS near the component it styles. Static browser
-and Electron assets are in `public/`, including `public/electron.js` and
-vendored Bootstrap/Font Awesome files. Treat `build/` and `dist/` as generated
-output.
+and vendored Bootstrap/Font Awesome files are in `public/`. Treat `build/` as
+generated output.
 
 ## Canonical Technical Documentation
 
-Before making code changes, read `public/docs/index.html`, then open the
+Before making code changes, read `docs/index.html`, then open the
 relevant detail page: `architecture.html`, `workflows.html`,
 `routes-controllers.html`, `domain-logic.html`, `testing-operations.html`, or
 `ai-change-guide.html`. These docs are the technical map for routes, API
@@ -24,14 +23,11 @@ formats, public scripts, environment requirements, or significant tests change.
 
 ## Build, Test, and Development Commands
 
-- `npm start`: run the React dev server and launch Electron after port `3000`
-  is ready.
-- `npm run start:react`: run only the React dev server at `http://localhost:3000`.
+- `npm start`: run the React dev server at `http://localhost:3000`.
 - `npm run build`: create a production web build in `build/`.
 - `npm run build:standalone`: build with `.env.standalone`.
 - `npm run build:test_local`: build with `.env.test_local`.
 - `npm test`: run the CRA/Jest test runner in watch mode.
-- `npm run dist`: package the Electron app with `electron-builder`.
 
 ## Coding Style & Naming Conventions
 

@@ -13,11 +13,12 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "build:examscholars_web": "env-cmd -f .env.examscholars_web npm run build",
+    "build-and-copy:examscholars_web": "npm run build:examscholars_web && mkdir -p ../examscholars/public/examiner && cp -R build/. ../examscholars/public/examiner/",
     "build:local_dev": "env-cmd -f .env.local_dev npm run build",
     "build:portable": "env-cmd -f .env.portable npm run build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "dist": "electron-builder"
+    "eject": "react-scripts eject"
   },
   "devDependencies": {
     "@types/axios": "^0.14.4",

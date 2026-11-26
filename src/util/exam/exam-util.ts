@@ -203,7 +203,7 @@ export class AttemptManager {
     this.theoryAttemptsToSend = {};
 
     const res = await webForm.submit((data, web) => {
-      return web.post(ExamUrl.AttemptQuestion, {
+      return web.post(ExamUrl.AttemptQuestion(this.exam.exam_no), {
         attempts: this.attempts,
         theory_attempts: this.theoryAttempts,
         exam_no: this.exam.exam_no,

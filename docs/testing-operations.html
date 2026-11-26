@@ -18,15 +18,12 @@
         <h2>Commands</h2>
         <table>
           <tr><th>Command</th><th>Defined in</th><th>Purpose</th></tr>
-          <tr><td><code>npm start</code></td><td><code>package.json</code></td><td>Runs <code>react-scripts start</code>, waits for <code>http://localhost:3000</code>, then launches <code>electron .</code>.</td></tr>
-          <tr><td><code>npm run start:react</code></td><td><code>package.json</code></td><td>Runs only the CRA development server.</td></tr>
+          <tr><td><code>npm start</code></td><td><code>package.json</code></td><td>Runs the CRA development server at <code>http://localhost:3000</code>.</td></tr>
           <tr><td><code>npm run build</code></td><td><code>package.json</code></td><td>Creates the production web build in <code>build/</code>.</td></tr>
           <tr><td><code>npm run build:standalone</code></td><td><code>package.json</code></td><td>Runs <code>env-cmd -f .env.standalone npm run build</code>.</td></tr>
           <tr><td><code>npm run build:test_local</code></td><td><code>package.json</code></td><td>Runs <code>env-cmd -f .env.test_local npm run build</code>.</td></tr>
           <tr><td><code>npm test</code></td><td><code>package.json</code></td><td>Runs the CRA/Jest test runner.</td></tr>
-          <tr><td><code>npm run dist</code></td><td><code>package.json</code></td><td>Runs <code>electron-builder</code> for packaged output.</td></tr>
         </table>
-        <p class="note"><code>package.json</code> scripts reference <code>concurrently</code>, <code>wait-on</code>, <code>electron</code>, and <code>electron-builder</code>, but those packages are not listed in current dependencies or devDependencies.</p>
       </section>
       <section>
         <h2>Test Structure</h2>
@@ -53,7 +50,6 @@
         <table>
           <tr><th>Path</th><th>Notes</th></tr>
           <tr><td><code>public/index.html</code></td><td>Loads <code>public/lib/bootstrap5.3/bootstrap.min.css</code>, Font Awesome JS, and Bootstrap bundle JS.</td></tr>
-          <tr><td><code>public/electron.js</code></td><td>Creates an Electron <code>BrowserWindow</code> at 800x600 with <code>nodeIntegration: true</code> and loads <code>http://localhost:3000</code>.</td></tr>
           <tr><td><code>public/lib/</code></td><td>Vendored Bootstrap 5.3 and Font Awesome 6.7 files. Avoid changing minified vendor files unless upgrading the vendor package.</td></tr>
           <tr><td><code>build/</code>, <code>dist/</code>, <code>coverage/</code></td><td>Ignored generated paths according to <code>.gitignore</code>.</td></tr>
         </table>

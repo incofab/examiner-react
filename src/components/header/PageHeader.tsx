@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./header.css";
 import ExamTimer from "../../util/exam/exam-timer";
 import { formatTime } from "../../util/util";
@@ -76,10 +76,18 @@ function TimerView({
   onIntervalPing: () => void;
 }) {
   const [timer, setTimer] = useState<string>("");
+  const callbacksRef = useRef({ onTimeElapsed, onIntervalPing });
+  const durationRef = useRef(timeRemaining);
+  callbacksRef.current = { onTimeElapsed, onIntervalPing };
+  durationRef.current = timeRemaining;
 
   useEffect(() => {
-    const examTimer = new ExamTimer(onTimerTick, onTimeElapsed, onIntervalPing);
-    examTimer.start(timeRemaining);
+    const examTimer = new ExamTimer(
+      onTimerTick,
+      () => callbacksRef.current.onTimeElapsed(),
+      () => callbacksRef.current.onIntervalPing(),
+    );
+    examTimer.start(durationRef.current);
     return () => examTimer.stop();
   }, []);
 

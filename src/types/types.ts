@@ -13,14 +13,39 @@ export interface ExamTrack extends Exam {
   attempts: ExamAttempt;
 }
 
-export const baseUrl = process.env.REACT_APP_EXAM_API_BASE_URL;
 export const usesInternet: boolean =
   process.env.REACT_APP_USES_INTERNET === "true";
 
+function withUrlParameter(template: string, key: string, value: string) {
+  return template.replace(`{${key}}`, encodeURIComponent(value));
+}
+
 export const ExamUrl = {
-  EndExam: `${baseUrl}exam-route/end-exam.php`,
-  AttemptQuestion: `${baseUrl}exam-route/attempt-question.php`,
-  ExamLogin: `${baseUrl}exam/login`,
-  StartExam: `${baseUrl}api/exam/start`,
-  CreateExamByCode: `${baseUrl}api/exam/create-by-code`,
+  EndExam: (examNo: string) =>
+    withUrlParameter(
+      process.env.REACT_APP_END_EXAM_URL!,
+      "exam_no",
+      examNo
+    ),
+  AttemptQuestion: (examNo: string) =>
+    withUrlParameter(
+      process.env.REACT_APP_ATTEMPT_QUESTION_URL!,
+      "exam_no",
+      examNo
+    ),
+  ExamLogin: process.env.REACT_APP_EXAM_LOGIN_URL!,
+  StartExam: (examNo: string) =>
+    withUrlParameter(
+      process.env.REACT_APP_START_EXAM_URL!,
+      "exam_no",
+      examNo
+    ),
+  CreateExamByCode: process.env.REACT_APP_CREATE_EXAM_BY_CODE_URL!,
+  ExamImage: process.env.REACT_APP_EXAM_IMAGE_URL!,
+  Corrections: (examNo: string) =>
+    withUrlParameter(
+      process.env.REACT_APP_CORRECTIONS_URL!,
+      "exam_no",
+      examNo
+    ),
 };

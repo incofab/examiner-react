@@ -36,7 +36,7 @@
       <section>
         <h2>Exam Load and Taking</h2>
         <ol>
-          <li><code>ExamApp</code> reads <code>examNo</code> with <code>useParams()</code>.</li>
+          <li><code>ExamApp</code> reads <code>examNo</code> with <code>useParams()</code> and loads the matching exam when that route parameter changes.</li>
           <li>It posts <code>{ exam_no: examNo, student_code: "" }</code> to <code>ExamUrl.StartExam</code>.</li>
           <li>Response data is expected as <code>res.data.data</code> with <code>exam</code>, <code>exam_track.attempts</code>, and <code>timeRemaining</code>.</li>
           <li><code>ExamPage</code> creates one <code>ExamUtil</code> instance with <code>useMemo</code>.</li>

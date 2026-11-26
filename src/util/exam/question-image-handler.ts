@@ -1,8 +1,8 @@
 import { CourseSession, Exam } from "../../types/models";
-import { baseUrl, usesInternet } from "../../types/types";
+import { ExamUrl, usesInternet } from "../../types/types";
 
 class QuestionImageHandler {
-  private readonly IMG_BASE_URL = `${baseUrl}exam-route/exam-img.php`; //import.meta.env.VITE_CONTENT_IMAGE_BASE_URL;
+  private readonly IMG_BASE_URL = ExamUrl.ExamImage;
 
   constructor(private exam: Exam, private courseSession: CourseSession) {}
 

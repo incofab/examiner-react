@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { readSubmittedExamDetails, SubmittedExamDetails } from "./util/exam/submitted-exam-details";
-import { baseUrl } from "./types/types";
+import { ExamUrl } from "./types/types";
 
 interface SubmittedExamLocationState {
   submittedExamDetails?: SubmittedExamDetails;
@@ -57,7 +57,7 @@ function SubmittedExamDetailsView({ details }: { details: SubmittedExamDetails }
     },
   ].filter((row) => row.value);
 
-  const url = baseUrl + "corrections?exam_no=" + details.examNo;
+  const url = ExamUrl.Corrections(details.examNo);
   return (
     <div className="text-start mt-4">
       <h5 className="text-success text-center mb-3">Submitted Exam Details</h5>

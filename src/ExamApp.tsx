@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ExamPage from "./components/exam_page";
 import { Exam } from "./types/models";
 import { ExamTrack, ExamUrl } from "./types/types";
@@ -16,21 +16,20 @@ export default function ExamApp() {
   const [examProp, setExamProp] = useState<ExamProp>(null);
   const [error, setError] = useState(null);
   const webForm = useWebForm({});
+  const submitRef = useRef(webForm.submit);
+  submitRef.current = webForm.submit;
   // console.log("ExamApp: examNo:", examNo);
-  // console.log("process.env.REACT_APP_EXAM_API_BASE_URL", process.env.REACT_APP_EXAM_API_BASE_URL);
-
   useEffect(() => {
     const fetchExamData = async () => {
-      const res = await webForm.submit((data, web) => {
-        return web.post(ExamUrl.StartExam, {
-          exam_no: examNo,
-          student_code: "", //studentCode
+      const res = await submitRef.current((data, web) => {
+        return web.request({
+          method: process.env.REACT_APP_START_EXAM_METHOD as "get" | "post",
+          url: ExamUrl.StartExam(examNo ?? ""),
+          data: { exam_no: examNo, student_code: "" },
         });
       });
 
-      console.log(res);
       if (!res || !res.ok) {
-        console.log(res);
         setError(res.message ?? "Error process request");
         return;
       }
@@ -38,7 +37,7 @@ export default function ExamApp() {
     };
 
     fetchExamData();
-  }, []);
+  }, [examNo]);
 
   if (webForm.processing) {
     return (

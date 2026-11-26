@@ -1,6 +1,65 @@
 import './calculator.css';
 import React, { Component } from 'react';
 
+function calculateExpression(expression) {
+  const tokens = expression.match(/\d+(?:\.\d*)?|\.\d+|[()+*/-]/g) || [];
+  if (tokens.join('') !== expression.replace(/\s/g, '')) {
+    throw new Error('Invalid expression');
+  }
+
+  let position = 0;
+
+  function parseExpression() {
+    let value = parseTerm();
+    while (tokens[position] === '+' || tokens[position] === '-') {
+      const operator = tokens[position++];
+      const right = parseTerm();
+      value = operator === '+' ? value + right : value - right;
+    }
+    return value;
+  }
+
+  function parseTerm() {
+    let value = parseFactor();
+    while (tokens[position] === '*' || tokens[position] === '/') {
+      const operator = tokens[position++];
+      const right = parseFactor();
+      value = operator === '*' ? value * right : value / right;
+    }
+    return value;
+  }
+
+  function parseFactor() {
+    if (tokens[position] === '+' || tokens[position] === '-') {
+      const sign = tokens[position++];
+      const value = parseFactor();
+      return sign === '-' ? -value : value;
+    }
+    if (tokens[position] === '(') {
+      position++;
+      const value = parseExpression();
+      if (tokens[position++] !== ')') {
+        throw new Error('Invalid expression');
+      }
+      return value;
+    }
+    const token = tokens[position++];
+    if (token === undefined || !/^\d+(?:\.\d*)?$|^\.\d+$/.test(token)) {
+      throw new Error('Invalid expression');
+    }
+    return Number(token);
+  }
+
+  if (tokens.length === 0) {
+    return undefined;
+  }
+  const result = parseExpression();
+  if (position !== tokens.length) {
+    throw new Error('Invalid expression');
+  }
+  return result;
+}
+
 export class calculator extends Component {
   constructor(props) {
     super(props);
@@ -24,7 +83,7 @@ export class calculator extends Component {
 
   equal() {
     try {
-      const result = eval(this.state.display);
+      const result = calculateExpression(this.state.display);
       this.setState({ display: result });
     } catch (err) {
       this.setState({ display: 'Error' });
